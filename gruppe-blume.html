@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gruppe Blume – LLM Automatisierung</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="light"]{
+  --color-bg:#f7f6f2;--color-surface:#f9f8f5;--color-surface-2:#fbfbf9;
+  --color-surface-offset:#f3f0ec;--color-border:#d4d1ca;--color-divider:#dcd9d5;
+  --color-text:#28251d;--color-text-muted:#7a7974;--color-text-faint:#bab9b4;
+  --color-primary:#01696f;--color-primary-hover:#0c4e54;--color-primary-highlight:#cedcd8;
+  --color-success:#437a22;--color-success-highlight:#d4dfcc;
+  --color-gold:#d19900;--color-gold-highlight:#e9e0c6;
+  --color-blue:#006494;--color-blue-highlight:#c6d8e4;
+  --color-orange:#da7101;--color-orange-highlight:#e7d7c4;
+  --color-purple:#7a39bb;--color-purple-highlight:#dacfde;
+  --shadow-sm:0 1px 2px oklch(0.2 0.01 80/0.06);
+  --shadow-md:0 4px 12px oklch(0.2 0.01 80/0.08);
+  --radius-sm:0.375rem;--radius-md:0.5rem;--radius-lg:0.75rem;--radius-xl:1rem;--radius-full:9999px;
+  --transition:180ms cubic-bezier(0.16,1,0.3,1);
+  --font-body:'Satoshi',sans-serif;
+}
+[data-theme="dark"]{
+  --color-bg:#171614;--color-surface:#1c1b19;--color-surface-2:#201f1d;
+  --color-surface-offset:#1d1c1a;--color-border:#393836;--color-divider:#262523;
+  --color-text:#cdccca;--color-text-muted:#797876;--color-text-faint:#5a5957;
+  --color-primary:#4f98a3;--color-primary-hover:#227f8b;--color-primary-highlight:#313b3b;
+  --color-success:#6daa45;--color-success-highlight:#3a4435;
+  --color-gold:#e8af34;--color-gold-highlight:#4d4332;
+  --color-blue:#5591c7;--color-blue-highlight:#3a4550;
+  --color-orange:#fdab43;--color-orange-highlight:#564b3e;
+  --color-purple:#a86fdf;--color-purple-highlight:#4e4652;
+  --shadow-sm:0 1px 2px oklch(0 0 0/0.2);--shadow-md:0 4px 12px oklch(0 0 0/0.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;font-family:var(--font-body,'Satoshi',sans-serif);
+  font-size:clamp(1rem,.95rem + .25vw,1.125rem);color:var(--color-text);
+  background:var(--color-bg);padding:1.5rem 1rem}
+.container{max-width:960px;margin-inline:auto}
+.header{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid oklch(from var(--color-text,#28251d) l c h/0.1)}
+.logo{display:flex;align-items:center;gap:.75rem}
+.logo h1{font-size:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);font-weight:700;line-height:1}
+.logo span{font-size:.8rem;color:var(--color-text-muted);display:block}
+.toggle{background:var(--color-surface-offset);border:1px solid var(--color-border);
+  border-radius:999px;padding:.4rem .75rem;font-size:.8rem;color:var(--color-text-muted);
+  cursor:pointer;transition:all 180ms ease}
+.trigger-box{background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:1rem;padding:1.5rem;margin-bottom:1.5rem;box-shadow:var(--shadow-md)}
+.trigger-box h2{font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+.trigger-box p{color:var(--color-text-muted);font-size:.9rem;margin-bottom:1rem}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem}
+.pill{background:var(--color-primary-highlight);color:var(--color-primary);
+  border-radius:999px;padding:.4rem 1rem;font-size:.9rem;font-weight:700;
+  font-family:monospace;border:1.5px solid var(--color-primary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));
+  gap:1rem;margin-bottom:1.5rem}
+.card{background:var(--color-surface);border:1px solid oklch(from var(--color-border,#d4d1ca) l c h/0.7);
+  border-radius:.75rem;padding:1rem;box-shadow:var(--shadow-sm)}
+.card-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem}
+.num{width:28px;height:28px;border-radius:999px;display:flex;align-items:center;
+  justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+.n1 .num{background:var(--color-success-highlight);color:var(--color-success)}
+.n2 .num{background:var(--color-blue-highlight);color:var(--color-blue)}
+.n3 .num{background:var(--color-primary-highlight);color:var(--color-primary)}
+.n4 .num{background:var(--color-orange-highlight);color:var(--color-orange)}
+.n5 .num{background:var(--color-gold-highlight);color:var(--color-gold)}
+.n6 .num{background:var(--color-purple-highlight);color:var(--color-purple)}
+.ctitle{font-weight:700;font-size:.95rem}
+.csub{font-size:.75rem;color:var(--color-text-muted)}
+.sbadge{display:inline-flex;align-items:center;gap:3px;font-size:.75rem;font-weight:600;
+  padding:2px 8px;border-radius:999px;background:var(--color-success-highlight);color:var(--color-success)}
+.dot{width:6px;height:6px;border-radius:999px;background:currentColor;
+  animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.mode-badge{display:inline-block;font-size:.75rem;font-weight:600;
+  padding:2px 8px;border-radius:999px}
+.n1 .mode-badge{background:var(--color-success-highlight);color:var(--color-success)}
+.n2 .mode-badge{background:var(--color-blue-highlight);color:var(--color-blue)}
+.n3 .mode-badge{background:var(--color-primary-highlight);color:var(--color-primary)}
+.n4 .mode-badge{background:var(--color-orange-highlight);color:var(--color-orange)}
+.n5 .mode-badge{background:var(--color-gold-highlight);color:var(--color-gold)}
+.n6 .mode-badge{background:var(--color-purple-highlight);color:var(--color-purple)}
+.workflow{background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:1rem;padding:1.5rem;margin-bottom:1.5rem}
+.workflow h2{font-weight:700;font-size:1.1rem;margin-bottom:1rem}
+.wstep{display:flex;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--color-divider)}
+.wstep:last-child{border-bottom:none}
+.wnum{min-width:24px;height:24px;border-radius:999px;background:var(--color-primary-highlight);
+  color:var(--color-primary);display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:700}
+.wtext{font-size:.9rem}
+.wtext strong{color:var(--color-primary)}
+.code{font-family:monospace;background:var(--color-surface-offset);
+  padding:1px 5px;border-radius:4px;font-size:.8em}
+.tbl-wrap{background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:1rem;padding:1rem;overflow-x:auto;margin-bottom:1.5rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;padding:.5rem .75rem;font-size:.75rem;font-weight:700;
+  color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em;
+  border-bottom:2px solid var(--color-border)}
+td{padding:.6rem .75rem;border-bottom:1px solid var(--color-divider)}
+tr:last-child td{border-bottom:none}
+footer{text-align:center;color:var(--color-text-faint);font-size:.8rem;
+  margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--color-divider)}
+@media(max-width:480px){.header{flex-direction:column;gap:.75rem;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="container">
+<header class="header">
+  <div class="logo">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-label="Blume">
+      <circle cx="18" cy="18" r="4" fill="currentColor" opacity=".9"/>
+      <ellipse cx="18" cy="9" rx="3.5" ry="6" fill="currentColor" opacity=".7"/>
+      <ellipse cx="18" cy="27" rx="3.5" ry="6" fill="currentColor" opacity=".7"/>
+      <ellipse cx="9" cy="18" rx="6" ry="3.5" fill="currentColor" opacity=".7"/>
+      <ellipse cx="27" cy="18" rx="6" ry="3.5" fill="currentColor" opacity=".7"/>
+      <ellipse cx="11.5" cy="11.5" rx="3.5" ry="6" fill="currentColor" opacity=".5" transform="rotate(-45 11.5 11.5)"/>
+      <ellipse cx="24.5" cy="24.5" rx="3.5" ry="6" fill="currentColor" opacity=".5" transform="rotate(-45 24.5 24.5)"/>
+      <ellipse cx="24.5" cy="11.5" rx="3.5" ry="6" fill="currentColor" opacity=".5" transform="rotate(45 24.5 11.5)"/>
+      <ellipse cx="11.5" cy="24.5" rx="3.5" ry="6" fill="currentColor" opacity=".5" transform="rotate(45 11.5 24.5)"/>
+    </svg>
+    <div><h1>Gruppe Blume</h1><span>LLM Parallel-Automatisierung</span></div>
+  </div>
+  <button class="toggle" data-theme-toggle>☀ / ☾</button>
+</header>
+
+<div class="trigger-box">
+  <h2>🌸 Trigger-Wörter</h2>
+  <p>Sage eines dieser Kommandos, um alle 6 LLMs mit dem Prompt aus der Zwischenablage zu starten:</p>
+  <div class="pills">
+    <span class="pill">Blume starten</span>
+    <span class="pill">Los</span>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card n1">
+    <div class="card-head">
+      <div class="num">1</div>
+      <div><div class="ctitle">ChatGPT</div><div class="csub">OpenAI</div></div>
+      <div style="margin-left:auto"><span class="sbadge"><span class="dot"></span>Aktiv</span></div>
+    </div>
+    <span class="mode-badge">Deep Research-Modus</span>
+  </div>
+  <div class="card n2">
+    <div class="card-head">
+      <div class="num">2</div>
+      <div><div class="ctitle">Gemini Pro</div><div class="csub">Google</div></div>
+      <div style="margin-left:auto"><span class="sbadge"><span class="dot"></span>Aktiv</span></div>
+    </div>
+    <span class="mode-badge">Deep Research</span>
+  </div>
+  <div class="card n3">
+    <div class="card-head">
+      <div class="num">3</div>
+      <div><div class="ctitle">DeepSeek</div><div class="csub">DeepSeek AI</div></div>
+      <div style="margin-left:auto"><span class="sbadge"><span class="dot"></span>Aktiv</span></div>
+    </div>
+    <span class="mode-badge">Expert + DeepThink + Search</span>
+  </div>
+  <div class="card n4">
+    <div class="card-head">
+      <div class="num">4</div>
+      <div><div class="ctitle">Qwen</div><div class="csub">Alibaba Cloud</div></div>
+      <div style="margin-left:auto"><span class="sbadge"><span class="dot"></span>Aktiv</span></div>
+    </div>
+    <span class="mode-badge">Qwen3.6-Max-Preview · Thinking</span>
+  </div>
+  <div class="card n5">
+    <div class="card-head">
+      <div class="num">5</div>
+      <div><div class="ctitle">Claude Opus 4.7</div><div class="csub">Anthropic · Benjamin</div></div>
+      <div style="margin-left:auto"><span class="sbadge"><span class="dot"></span>Aktiv</span></div>
+    </div>
+    <span class="mode-badge">Opus 4.7 + Research</span>
+  </div>
+  <div class="card n6">
+    <div class="card-head">
+      <div class="num">6</div>
+      <div><div class="ctitle">Perplexity Pro</div><div class="csub">beybo74</div></div>
+      <div style="margin-left:auto"><span class="sbadge"><span class="dot"></span>Aktiv</span></div>
+    </div>
+    <span class="mode-badge">Pro · Suche-Modus</span>
+  </div>
+</div>
+
+<div class="workflow">
+  <h2>⚙️ Ablauf bei „Blume starten"</h2>
+  <div class="wstep"><div class="wnum">1</div><div class="wtext">Prompt vorher kopieren <span class="code">Strg+C</span></div></div>
+  <div class="wstep"><div class="wnum">2</div><div class="wtext">Alle <strong>6 Tabs</strong> öffnen / Login prüfen</div></div>
+  <div class="wstep"><div class="wnum">3</div><div class="wtext">Richtiges <strong>Modell &amp; Modus</strong> je LLM einstellen</div></div>
+  <div class="wstep"><div class="wnum">4</div><div class="wtext">Prompt per <span class="code">Strg+V</span> in alle 6 einfügen</div></div>
+  <div class="wstep"><div class="wnum">5</div><div class="wtext">Absenden mit <span class="code">Enter</span> → alle 6 laufen <strong>parallel</strong></div></div>
+</div>
+
+<div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr><th>#</th><th>LLM</th><th>Modell</th><th>Modus</th><th>Login</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td><strong>ChatGPT</strong></td><td>GPT-4o/o1</td><td>Deep Research</td><td>✅</td></tr>
+      <tr><td>2</td><td><strong>Gemini Pro</strong></td><td>Gemini Pro</td><td>Deep Research</td><td>✅</td></tr>
+      <tr><td>3</td><td><strong>DeepSeek</strong></td><td>R1/V3</td><td>Expert + DeepThink + Search</td><td>✅</td></tr>
+      <tr><td>4</td><td><strong>Qwen</strong></td><td>Qwen3.6-Max-Preview</td><td>Thinking-Modus</td><td>✅</td></tr>
+      <tr><td>5</td><td><strong>Claude</strong></td><td>Opus 4.7</td><td>Standard + Research</td><td>✅ Benjamin</td></tr>
+      <tr><td>6</td><td><strong>Perplexity Pro</strong></td><td>Pro</td><td>Suche</td><td>✅ beybo74</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>Gruppe Blume · 6 LLMs · Parallel-Automatisierung · Mai 2026</footer>
+</div>
+<script>
+(function(){
+  const t=document.querySelector('[data-theme-toggle]'),r=document.documentElement;
+  let d=r.getAttribute('data-theme')||'dark';
+  t&&t.addEventListener('click',()=>{d=d==='dark'?'light':'dark';r.setAttribute('data-theme',d);});
+})();
+</script>
+</body>
+</html>
